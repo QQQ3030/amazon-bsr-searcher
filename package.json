@@ -1,0 +1,18 @@
+{
+  "name": "amazon-bsr-searcher",
+  "version": "1.0.0",
+  "description": "This is a Chrome extension that helps you scrape Amazon Best Sellers Rank (BSR) and product addition dates from Amazon search result pages.",
+  "main": "background.js",
+  "scripts": {
+    "build": "webpack --mode=production",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "webpack": "^5.104.1",
+    "webpack-cli": "^6.0.1"
+  }
+}

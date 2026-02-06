@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Amazon BSR Scraper</title>
+    <style>
+        body {
+            width: 340px;
+            padding: 15px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f8f8;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #232f3e;
+            font-size: 18px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: #00c853;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        .info-text {
+            font-size: 11px;
+            color: #555;
+            margin-bottom: 15px;
+            background-color: #e3f2fd;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #2196f3;
+        }
+
+        .control-group {
+            margin-bottom: 12px;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-row .control-group {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #444;
+            font-size: 13px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #ff9900;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-bottom: 8px;
+        }
+
+        button:hover {
+            background-color: #e88b00;
+        }
+
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        #pauseBtn {
+            background-color: #2196f3;
+        }
+
+        #pauseBtn:hover {
+            background-color: #1976d2;
+        }
+
+        #pauseBtn.paused {
+            background-color: #4caf50;
+        }
+
+        #pauseBtn.paused:hover {
+            background-color: #388e3c;
+        }
+
+        #stopBtn {
+            background-color: #c40000;
+        }
+
+        #stopBtn:hover {
+            background-color: #a30000;
+        }
+
+        #downloadBtn {
+            background-color: #4caf50;
+        }
+
+        #downloadBtn:hover {
+            background-color: #388e3c;
+        }
+
+        #resumeFromLastBtn {
+            background-color: #9c27b0;
+        }
+
+        #resumeFromLastBtn:hover {
+            background-color: #7b1fa2;
+        }
+
+        .btn-group {
+            display: none;
+        }
+
+        .btn-group.active {
+            display: block;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-row button {
+            flex: 1;
+        }
+
+        #status {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #666;
+            min-height: 40px;
+            line-height: 1.4;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #ddd;
+            margin-top: 8px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #ff9900;
+            width: 0%;
+            transition: width 0.3s ease-out;
+        }
+
+        .recovery-section {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #fff3e0;
+            border: 1px solid #ff9800;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .recovery-section.active {
+            display: block;
+        }
+
+        .recovery-section p {
+            margin: 0 0 10px 0;
+            font-size: 12px;
+            color: #e65100;
+        }
+
+        .recovery-info {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 8px;
+            background: #fff;
+            padding: 6px;
+            border-radius: 3px;
+        }
+
+        .item-count {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .help-text {
+            font-size: 10px;
+            color: #888;
+            margin-top: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Amazon BSR Scraper <span class="badge">v3.2</span></h2>
+
+    <div class="info-text">
+        <strong>ℹ️ How it works:</strong> Waits for BSR/Date to load on each search page, collects all data, then
+        navigates to the next page. You can pause, stop, or download at any time!
+    </div>
+
+    <div class="control-row">
+        <div class="control-group">
+            <label for="startPage">Start Page:</label>
+            <input type="number" id="startPage" min="1" max="400" value="1">
+            <div class="help-text">Which page to begin from</div>
+        </div>
+        <div class="control-group">
+            <label for="endPage">End Page:</label>
+            <input type="number" id="endPage" min="1" max="400" value="10">
+            <div class="help-text">Which page to stop at</div>
+        </div>
+    </div>
+
+    <div class="control-group">
+        <label for="batchSize">Batch Size (Pages/Load):</label>
+        <input type="number" id="batchSize" min="1" max="30" value="1">
+        <div class="help-text">How many pages to load at once</div>
+    </div>
+
+    <!-- Start Button -->
+    <button id="scrapeBtn">🚀 Start Scraping</button>
+
+    <!-- Active Scraping Controls -->
+    <div class="btn-group" id="activeControls">
+        <div class="btn-row">
+            <button id="pauseBtn">⏸️ Pause</button>
+            <button id="stopBtn">⏹️ Stop</button>
+        </div>
+        <button id="downloadBtn">💾 Download Now</button>
+        <div class="item-count" id="itemCount">0 items collected</div>
+    </div>
+
+    <!-- Recovery Section (shown when there's previous data) -->
+    <div class="recovery-section" id="recoverySection">
+        <p>⚠️ Found data from a previous session!</p>
+        <div class="recovery-info" id="recoveryInfo">
+            <strong id="recoveryCount">0</strong> items collected • Last page: <strong id="recoveryPage">0</strong>
+        </div>
+        <button id="resumeFromLastBtn">▶️ Resume from Page <span id="resumePageNum">1</span></button>
+        <button id="downloadRecoveryBtn">💾 Download Previous Data</button>
+        <button id="clearRecoveryBtn" style="background-color: #666;">🗑️ Clear & Start Fresh</button>
+    </div>
+
+    <div id="status">Ready. Navigate to an Amazon search page and wait for BSR data to appear.</div>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
